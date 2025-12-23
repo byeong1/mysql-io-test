@@ -1,0 +1,64 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model CourseLectures {
+  id                Int       @id @default(autoincrement()) @db.UnsignedInt
+  courseId          Int       @db.UnsignedInt
+  sequence          Int       @db.UnsignedInt
+  title             String?   @db.VarChar(100)
+  isVideoAsset      Boolean?  @default(false) @db.TinyInt
+  isDocumentAsset   Boolean?  @default(false) @db.TinyInt
+  createdAt         DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt         DateTime  @updatedAt @db.Timestamp(0)
+  deletedAt         DateTime? @db.Timestamp(0)
+
+  mapCourseLectureAssets MapCourseLectureAsset[]
+
+  @@map("course_lectures")
+}
+
+model Assets {
+  id        Int       @id @default(autoincrement()) @db.UnsignedInt
+  url       String    @db.Text
+  type      Int       @default(1) @db.TinyInt  // 1=VIDEO, 2=DOCUMENT
+  createdAt DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt DateTime  @updatedAt @db.Timestamp(0)
+  deletedAt DateTime? @db.Timestamp(0)
+
+  mapCourseLectureAssets MapCourseLectureAsset[]
+
+  @@index([type])
+  @@index([deletedAt])
+  @@map("assets")
+}
+
+model MapCourseLectureAsset {
+  id              Int       @id @default(autoincrement()) @db.UnsignedInt
+  courseLectureId Int       @db.UnsignedInt
+  assetId         Int       @db.UnsignedInt
+  createdAt       DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt       DateTime  @updatedAt @db.Timestamp(0)
+  deletedAt       DateTime? @db.Timestamp(0)
+
+  courseLecture CourseLectures @relation(fields: [courseLectureId], references: [id])
+  asset Assets @relation(fields: [assetId], references: [id])
+
+  @@unique([courseLectureId, assetId])
+  @@index([courseLectureId])
+  @@index([assetId])
+  @@index([deletedAt])
+  @@map("map_course_lecture_asset")
+}
+
+model test {
+  id        Int      @id @default(autoincrement())
+}
